@@ -48,6 +48,23 @@
   }
 }
 
+// Studio → Live Site → Teaser: alignment, grid, handle size
+.signal.no-grid::before {
+  content: none;
+}
+.signal.align-left .box {
+  text-align: left;
+  .t-line {
+    margin-left: 0;
+  }
+}
+.signal.size-small .t-name:not(.t-unknown) {
+  font-size: clamp(36px, 4vw + 12px, 56px);
+}
+.signal.size-large .t-name:not(.t-unknown) {
+  font-size: clamp(56px, 9vw + 12px, 128px);
+}
+
 .t-prompt {
   font: 400 var(--text-sm) / 1.5 var(--font-mono);
   color: var(--faint);

@@ -78,17 +78,13 @@ export const teaserPageLayout: Partial<FullPageLayout> = {
   afterBody: [],
   left: [],
   right: [],
-  pageBody: Component.Teaser({ name: NAME, tagline: TAGLINE, status: "measuring" }),
+  // text and look: Studio → Live Site → Teaser (content/face.json), defaults in util/face.ts
+  pageBody: Component.Teaser(),
   footer: Component.Empty(),
 }
 
 // hidden site: a "?" home page with nothing to show (Studio → Site visibility)
 export const hiddenPageLayout: Partial<FullPageLayout> = {
   ...teaserPageLayout,
-  pageBody: Component.Teaser({
-    name: ["", ""],
-    tagline: "Nothing to show here right now.",
-    status: "",
-    hidden: true,
-  }),
+  pageBody: Component.Teaser({ hidden: true }),
 }

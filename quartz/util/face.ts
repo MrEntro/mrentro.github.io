@@ -39,6 +39,19 @@ export interface Face {
   }
   footer: string
   categoryList: { name: string; description: string }[]
+  /** Launch-mode pages (Studio → Live Site → Teaser). */
+  teaser: {
+    kicker: string
+    name: [string, string]
+    tagline: string
+    status: string
+    cursor: boolean
+    align: "left" | "center"
+    grid: boolean
+    size: "small" | "medium" | "large"
+    hiddenKicker: string
+    hiddenText: string
+  }
 }
 
 export const DEFAULT_FACE: Face = {
@@ -70,6 +83,18 @@ export const DEFAULT_FACE: Face = {
   },
   footer: "",
   categoryList: [],
+  teaser: {
+    kicker: "~ $ whoami",
+    name: ["Mr", "Entro"],
+    tagline: "Order is just disorder you haven't measured yet.",
+    status: "measuring",
+    cursor: true,
+    align: "center",
+    grid: true,
+    size: "medium",
+    hiddenKicker: "~ $ ls",
+    hiddenText: "Nothing to show here right now.",
+  },
 }
 
 const HEX = /^#[0-9a-fA-F]{6}$/
@@ -101,10 +126,35 @@ export function loadFace(contentDir = "content"): Face {
       : [],
     categoryList: Array.isArray(raw.categoryList) ? raw.categoryList : [],
   }
+  face.teaser = mergeTeaser(raw.teaser)
   if (!HEX.test(face.look.accent)) face.look.accent = d.look.accent
   if (!HEX.test(face.look.accent2)) face.look.accent2 = d.look.accent2
   cached = { file, face }
   return face
+}
+
+/** Studio teaser block over the defaults: wrong types and unknown values fall back. */
+function mergeTeaser(raw: unknown): Face["teaser"] {
+  const d = DEFAULT_FACE.teaser
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>
+  const str = (k: keyof Face["teaser"], max: number) => {
+    const v = r[k]
+    return typeof v === "string" ? v.trim().slice(0, max) : (d[k] as string)
+  }
+  const bool = (k: "cursor" | "grid") => (typeof r[k] === "boolean" ? (r[k] as boolean) : d[k])
+  const name = Array.isArray(r.name) && r.name.length === 2 ? r.name : d.name
+  return {
+    kicker: str("kicker", 60),
+    name: [String(name[0]).trim().slice(0, 30), String(name[1]).trim().slice(0, 30)],
+    tagline: str("tagline", 160),
+    status: str("status", 40),
+    cursor: bool("cursor"),
+    align: r.align === "left" || r.align === "center" ? r.align : d.align,
+    grid: bool("grid"),
+    size: r.size === "small" || r.size === "medium" || r.size === "large" ? r.size : d.size,
+    hiddenKicker: str("hiddenKicker", 60),
+    hiddenText: str("hiddenText", 160),
+  }
 }
 
 /** `#rrggbb` + alpha → `rgba(...)` (theme highlight colours). */
